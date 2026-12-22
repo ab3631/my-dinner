@@ -104,8 +104,9 @@ execFileSync("git", ["add", imagePath]);
 try {
   execFileSync("git", ["commit", "-m", `chore: add dinner image for ${date}`], { stdio: "inherit" });
 } catch (error) {
-  // Re-running on the same day may produce identical or already-committed content.
-  if (!String(error?.message ?? "").includes("Command failed")) throw error;
+  // A same-day rerun can produce identical bytes; only ignore Git's no-change result.
+  const stderr = String(error?.stderr ?? "");
+  if (error?.status !== 1 || !/nothing to commit|no changes added to commit/i.test(stderr)) throw error;
 }
 execFileSync("git", ["push", "origin", "HEAD:main"], { stdio: "inherit" });
 
