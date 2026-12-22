@@ -67,10 +67,17 @@ const textResult = await callWorkersAI("@cf/google/gemma-4-26b-a4b-it", {
       content: `오늘은 ${date}입니다. 오늘 저녁 메뉴 한 가지를 추천해 주세요. 너무 비싸거나 구하기 어려운 재료는 피하고, 한국에서 쉽게 먹을 수 있는 메뉴로 골라 주세요. 아래 키를 가진 JSON으로 답하세요: menu(메뉴명), subtitle(짧은 한 줄), description(추천 이유 2~3문장), ingredients(재료 문자열 배열), recipe(간단한 조리 순서 문자열 배열 3~5개), image_prompt(음식 사진 생성용 영어 프롬프트. 음식만 강조하고 글자/로고/워터마크는 제외), hashtags(해시태그 문자열 배열 3개).`,
     },
   ],
-  max_tokens: 900,
+  max_tokens: 1200,
   temperature: 0.85,
+  // Gemma 4는 기본적으로 reasoning을 활성화해 content가 비는 경우가 있으므로
+  // 메뉴 JSON 생성에서는 thinking을 끄고 최종 답변을 content로 받습니다.
+  chat_template_kwargs: {
+    enable_thinking: false,
+  },
 });
-const menuText = textResult.response ?? textResult.choices?.[0]?.message?.content;
+const menuText = textResult.response
+  ?? textResult.choices?.[0]?.message?.content
+  ?? textResult.choices?.[0]?.message?.text;
 if (typeof menuText !== "string" || !menuText.trim()) {
   throw new Error("메뉴 모델 응답이 비어 있습니다: " + JSON.stringify(textResult));
 }
